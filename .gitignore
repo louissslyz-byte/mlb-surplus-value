@@ -1,0 +1,9 @@
+.DS_Store
+.review/
+.vercel/
+__pycache__/
+node_modules/
+*.log
+*.sqlite*
+*.db
+.env*

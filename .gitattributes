@@ -1,0 +1,3 @@
+# These published snapshot bytes must survive checkouts without line-ending conversion.
+/public/data/** -text
+/public/downloads/*.csv -text whitespace=cr-at-eol

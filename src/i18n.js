@@ -1,0 +1,273 @@
+const storageKey = 'mlb-sv-lang';
+const valid = value => value === 'en' || value === 'zh';
+
+function savedLanguage() {
+  try { return localStorage.getItem(storageKey); } catch { return null; }
+}
+
+const requested = new URL(location.href).searchParams.get('lang');
+let language = valid(requested) ? requested : savedLanguage();
+if (!valid(language)) language = 'en';
+
+function applyLanguage() {
+  document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+  try { localStorage.setItem(storageKey, language); } catch {}
+}
+applyLanguage();
+
+export const isChinese = () => language === 'zh';
+
+export function setLanguage(next) {
+  if (!valid(next) || next === language) return false;
+  language = next;
+  applyLanguage();
+  const url = new URL(location.href);
+  url.searchParams.set('lang', next);
+  history.replaceState(history.state, '', url);
+  return true;
+}
+
+export function t(key, values = {}) {
+  const message = isChinese() && Object.hasOwn(zh, key) ? zh[key] : key;
+  return String(message).replace(/\{(\w+)\}/g, (token, name) =>
+    Object.hasOwn(values, name) ? String(values[name]) : token);
+}
+
+const cnDate = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+});
+
+export function localizedDate(iso, english) {
+  return isChinese() && /^\d{4}-\d{2}-\d{2}$/.test(iso)
+    ? cnDate.format(new Date(iso+'T00:00:00Z'))
+    : english(iso);
+}
+
+const zh = {
+  'Overview': '总览',
+  'Rankings': '统一榜单',
+  'Unified Rankings': '统一榜单',
+  'Players': '球员库',
+  'Teams': '球队与农场',
+  'Teams & Farm': '球队与农场',
+  'Trade Simulator': '交易模拟器',
+  'Compare': '球员对比',
+  'Methodology': '方法说明',
+  'Search players': '搜索球员',
+  'Public snapshot': '公开快照',
+  'The snapshot could not be loaded.': '无法加载数据快照。',
+  'Unknown SV source.': '无法识别此 SV 来源。',
+  'Invalid team or page.': '球队或页码无效。',
+  'Unknown catalogue mode.': '无法识别查询模式。',
+  'Choose a club.': '请选择球队。',
+  'Unified SV route not found.': '未找到此页面的数据。',
+  'Player analysis': '球员分析',
+  'MLB Surplus Value home': 'MLB Surplus Value 首页',
+  'Main navigation': '主导航',
+  'Toggle navigation': '切换导航菜单',
+  'Language': '界面语言',
+  'Skip to main content': '跳转至主要内容',
+  'Loading the December 2 snapshot…': '正在加载 12 月 2 日的快照…',
+  'Unable to load this view': '无法加载此页面',
+  'Open overview': '返回总览',
+  'Find a player': '查找球员',
+  'Close search': '关闭搜索',
+  'Player name or MLBAM': '球员姓名或 MLBAM',
+  'Name or MLBAM': '姓名或 MLBAM',
+  'No matching players.': '未找到匹配的球员。',
+  'No matching players': '未找到匹配的球员',
+  'DECEMBER 2, 2026 · LOCKOUT SNAPSHOT': '2026年12月2日 · 停摆快照',
+  'Explore contracts, team control, and prospect assets through a single estimated value for each player.': '查看球员合同、球队控制期和新秀资产，以统一的 SV 估算口径浏览每位球员。',
+  'Explore MLB contract, control, and prospect values in the December 2 snapshot.': '查看 12 月 2 日快照中的 MLB 合同、球队控制期和新秀估值。',
+  'Unified SV coverage': '统一 SV 覆盖',
+  'players with a published SV': '名有公开 SV 的球员',
+  'Contract': '合同',
+  'Control': '控制期',
+  'Prospect': '新秀',
+  'Verified': '已核实',
+  'Estimated': '估算',
+  'Conditional': '条件估算',
+  'Through opt-out': '止于首次跳出',
+  'Low-conf WAR': '低置信度 WAR',
+  'Unavailable': '暂无估值',
+  'Super Two · 4 rounds': 'Super Two · 四轮仲裁',
+  'One value per player, ranked across MLB clubs and farms.': '每位球员只列一项主 SV，覆盖 MLB 球队与农场。',
+  'Search the full snapshot, including players with unavailable SV.': '搜索快照中的所有球员，包括暂无 SV 的球员。',
+  'Filter rankings': '筛选榜单',
+  'Filter players': '筛选球员',
+  'Player': '球员',
+  'Rank': '排名',
+  'Club': '球队',
+  'Position': '位置',
+  'Source': '估值来源',
+  'All clubs': '全部球队',
+  'All positions': '全部位置',
+  'All': '全部',
+  'Verified contracts only': '仅看已核实合同',
+  'Apply': '筛选',
+  '{n} player': '{n} 名球员',
+  '{n} players': '{n} 名球员',
+  'Browse players with unavailable SV': '浏览暂无 SV 的球员',
+  'Pagination': '分页',
+  'Previous': '上一页',
+  'Next': '下一页',
+  'Adjust your filters to broaden this view.': '调整筛选条件以扩大搜索范围。',
+  '30 clubs and their dated farm-system coverage.': '浏览 30 支 MLB 球队及快照日的农场估值覆盖。',
+  'Farm Rankings': '农场排名',
+  'Frozen farm-system SV · {amount} across 30 clubs': '冻结农场 SV · 30 支球队合计 {amount}',
+  'Farm SV': '农场 SV',
+  'Priced': '已估值人数',
+  'December 2 roster and farm snapshot': '12 月 2 日名单与农场快照',
+  '40-man roster': '40 人名单',
+  'Farm prospects': '农场新秀',
+  'Farm system SV · {amount}': '农场 SV · {amount}',
+  'Age': '年龄',
+  'Age {age}': '{age} 岁',
+  'Compare player': '加入对比',
+  'Added to compare': '已加入对比',
+  'Compare {name}': '将 {name} 加入或移出对比',
+  'Remaining guaranteed cash PV': '剩余保障现金流现值',
+  'Asset-level PV · no annual breakdown': '资产级现值 · 无逐年明细',
+  'Prospect Rating & Evidence': '新秀评级与依据',
+  'Annual SV & Cash Breakdown': '年度 SV 与现金流明细',
+  'Annual': '年度 SV',
+  'Details': '明细',
+  'Annual for {name}': '{name} 的年度 SV',
+  'Details for {name}': '{name} 的明细',
+  'Source records': '来源记录',
+  'FV rating': 'FV 评级',
+  'Farm rank': '农场排名',
+  'Top 100': '百大排名',
+  'Prospect grade and ranking': '新秀评级与排名',
+  'Dated guaranteed cash subtotal': '已定付款日的保障现金流小计',
+  'incomplete': '金额不完整',
+  'Year': '赛季',
+  'Basis': '依据',
+  'Base salary': '基本工资',
+  'Club net cost': '球队净成本',
+  'Proj. WAR': '预测 WAR',
+  'Service PV': '赛场价值现值',
+  'Cost PV': '成本现值',
+  'Annual SV': '年度 SV',
+  'Dated subtotal': '已定付款日的小计',
+  'Annual SV by service year': '按服务赛季列出的年度 SV',
+  'No eligible annual values on this snapshot.': '本快照没有符合口径的年度估值。',
+  'Signing bonuses, deferred salary and other payments': '签约金、递延工资与其他付款',
+  'Service year': '服务赛季',
+  'Payment date': '付款日期',
+  'Payment': '付款项目',
+  'Nominal cash': '名义现金金额',
+  'Treatment': '处理口径',
+  'Contract level': '合同层级',
+  'Pending': '待核',
+  'Contract cash payments': '合同现金流',
+  'Loading details…': '正在加载明细…',
+  'Loading service years…': '正在加载服务赛季明细…',
+  'Compare up to four players using the same primary SV rules.': '按统一的主 SV 规则，最多对比四名球员。',
+  'Add player': '添加球员',
+  'Clear all': '清空',
+  'Rating details': '评级明细',
+  'Remove {name}': '移除 {name}',
+  'No players selected': '尚未选择球员',
+  'Add players here or select them on a list.': '可在此添加球员，也可在列表中选择。',
+  'Remove a player before adding another.': '请先移除一名球员。',
+  'Comparison updated.': '球员对比已更新。',
+  'Cash': '现金',
+  'Choose a club': '选择球队',
+  'From {name}': '转出方 · {name}',
+  'Remove cash': '移除现金',
+  'SV unavailable': '暂无 SV',
+  'Team {n} worksheet': '球队 {n} 的交易清单',
+  'Team {n}': '球队 {n}',
+  'Add cash': '添加现金',
+  'Incoming assets': '转入资产',
+  'No incoming assets.': '暂无转入资产。',
+  'Net SV': '净 SV',
+  'Incomplete': '估值不完整',
+  'Received': '转入',
+  'Sent': '转出',
+  'Known subtotal': '已知金额小计',
+  '{incoming} incoming · {outgoing} outgoing with unavailable SV': '{incoming} 项转入、{outgoing} 项转出资产暂无 SV',
+  'Build a two- or three-club worksheet with Unified SV and cash.': '使用统一 SV 与现金，模拟两队或三队交易。',
+  'Number of clubs': '球队数量',
+  '{n} teams': '{n} 队交易',
+  'Exact USD': '显示精确美元金额',
+  'Reset trade': '清空交易',
+  'Net across clubs': '各队净额合计',
+  'Amounts reflect current snapshot obligations. Contract, control and prospect terms remain visible on each asset.': '金额以快照日的义务为准。每项资产均标明合同、控制期或新秀口径。',
+  'Unsigned free agents cannot be added to a trade.': '未签约 FA 无法加入交易。',
+  'Close transfer': '关闭转移窗口',
+  'Receiving club': '接收方',
+  'Sending club': '转出方',
+  'Cash amount ($M)': '现金金额（百万美元，$M）',
+  'Add transfer': '确认添加',
+  'Enter a positive amount in millions, up to 8 decimal places.': '请输入大于零的金额，单位为百万美元，最多保留 8 位小数。',
+  'No matching players for this club.': '该球队没有匹配的可选球员。',
+  'Source downloads': '来源与下载',
+  'Contract coverage': '合同覆盖表',
+  'Annual values': '年度估值表',
+  'Snapshot changes': '快照变动表',
+  'Farm summary': '农场汇总表',
+  'signing bonus': '签约金',
+  'base salary': '基本工资',
+  'deferred base salary': '递延基本工资',
+  'deferred salary': '递延工资',
+  'deferred salary pool': '递延工资合计',
+  'deferred or current base salary': '递延或当期基本工资',
+  'deferred base salary prior service': '过往服务赛季的递延基本工资',
+  'club option buyout minimum': '球队选项最低买断金',
+  'deferred salary installment': '递延工资分期',
+  'deferred signing bonus': '递延签约金',
+  'guaranteed minimum buyout': '保障最低买断金',
+  'third club cash offset received': '第三方球队现金补偿',
+  'deferred salary prior service': '过往服务赛季的递延工资',
+  'player option exit buyout': '球员选项退出买断金',
+  'mutual option buyout minimum': '共同选项最低买断金',
+  'base deferred': '递延基本工资',
+  'signing bonus approximate date': '签约金（付款日为估计）',
+  'undated buyout': '付款日未定的买断金',
+  'transfer credit from mia': 'MIA 转队补偿',
+  'player decision exit buyout': '球员选择退出的买断金',
+  "How SV is selected": "SV 如何选取",
+  "<strong>Contract</strong> · remaining guaranteed contract SV. Verified estimates have priority over the optional cost estimate. First player decisions and low-confidence projections are marked.": "<strong>合同</strong> · 采用剩余保障合同 SV，优先使用已核实的金额，其次采用可用的成本估算。首次球员决策和低置信度预测均单独标注。",
+  "<strong>Control</strong> · a complete remaining control path under the published continued-tender assumptions.": "<strong>控制期</strong> · 在已公布的持续 Tender 假设下，估算完整的剩余球队控制期。",
+  "<strong>Prospect</strong> · a single asset-level present value from the frozen prospect model.": "<strong>新秀</strong> · 采用冻结的新秀模型计算的一项资产现值。",
+  "Players with only partial MLB coverage retain available annual values in their details. The main SV shows a dash when the waterfall has no complete value.": "只有部分 MLB 年度可估值时，球员详情仍保留可用年度。按上述顺序都无法取得完整估值时，主 SV 显示为短横线。",
+  "Annual figures and cash": "年度估值与现金流",
+  "Open a player’s service years for projected WAR, the published cost PV and the annual result. Contract-level cash can fall beyond the playing years. The model reports Estimated SV, with signed contract and team-control terms distinguished at source.": "展开球员的服务赛季可查看预测 WAR、已发布的成本 PV 和年度 SV。整份合同中的现金付款可能晚于服务赛季。Estimated SV 明确区分已签合同与球队控制期。",
+  "Long-term WAR and estimated payment dates": "远期 WAR 与付款日估计",
+  "New service years from 2030 use the frozen BAT / SP / RP aging model and carry a low-confidence label. Six new contracts use the V6 signing-bonus date estimate. A.J. Ewing’s disclosed deferred dates are used as scheduled.": "新增的 2030 年及以后服务赛季采用冻结的 BAT / SP / RP 衰老模型，并标为低置信度。六份新增合同采用 V6 签约金付款日估算。A.J. Ewing 已披露的递延付款按实际排期处理。",
+  "Carson Benge, Adrian Morejon and Seiya Suzuki retain available annual evidence. Their complete contract values are unavailable until the deferred payment schedules are known.": "Carson Benge、Adrian Morejon 和 Seiya Suzuki 的可用年度证据仍可查看。递延付款排期披露后，才可计算完整合同 SV。",
+  "V4 control and Super Two": "V4 控制期与 Super Two",
+  "Control paths use two public sources for end-of-2026 service time. We take the conservative date-adjusted range and require a single control endpoint. Salary uses the frozen M12 growth model and a flat $780,000 pre-arbitration floor.": "2026 赛季末服务时间使用两个公开来源。对日期差异作保守调整后，只有控制期终点能唯一确定的球员才准入。工资沿用冻结的 M12 工资增长模型，仲裁前固定底薪为 $780,000。",
+  "Future Super Two cutoffs can change. Borderline players with complete paths in M12 training support use the conservative four-round scenario for main SV. Out-of-support projections are excluded. Player details show the cost PV difference from the three-round scenario.": "未来的 Super Two 门槛可能变化。对于处在边缘、并具备完整路径且落在 M12 训练范围内的球员，主 SV 采用保守的四轮仲裁情景。球员详情列明相对三轮情景的成本 PV 差额。超出训练范围的预测不纳入。",
+  "V5 eligibility and long-term projections": "V5 准入与远期预测",
+  "When two dated service sources disagree, their adjusted range is eligible if both endpoints fall in the same service year and team, contract, and option evidence agree. We use the upper bound to classify arbitration. A remainder of 111 days or more uses the four-round Super Two scenario when it fits the frozen M12 model.": "当两个有日期的服务时间来源存在差异时，调整后的区间两端须落在同一服务年，且球队、合同和选项证据一致，才可准入。以区间上界判定仲裁身份。尾数达到 111 天、且落在冻结 M12 模型支持范围内时，采用四轮 Super Two 情景。",
+  "Eligible control terms can extend through 2032 using the accepted 2029 anchor and the frozen BAT / SP / RP model. These long-term forecasts have low confidence. A position player with at least 50 PA in a season and incidental pitching below 60 batters faced, 30 outs, and one start in every observed 2024–2026 season uses the BAT group. Established two-way players retain their frozen forecasts.": "符合条件的控制期可延至 2032 年，使用已验收的 2029 年锚点及冻结的 BAT / SP / RP 模型。远期预测为低置信度。如果野手有一个赛季至少 50 PA，并且在 2024–2026 年每个有记录的赛季都只面对不到 60 名打者、取得不到 30 个出局且没有先发，则归入 BAT。已确立的双向球员继续使用冻结预测。",
+  "When long-term WAR is available and deferred payment timing remains undisclosed, annual evidence is shown and the complete contract SV stays unavailable. Farm Rankings use the frozen prospect asset ledger. An eligible player appears once in Unified Rankings, where Control takes precedence over Prospect.": "远期 WAR 已有而递延付款时间尚未披露时，仍展示年度证据，完整合同 SV 留空。农场排名沿用冻结的新秀资产台账。统一榜单每人只出现一次，控制期优先于新秀。",
+  "V6 contract evidence": "V6 合同证据",
+  "Contract estimates include all priced guaranteed cash up to the next player decision. Disclosed signing-bonus installments retain their payment dates. For ordinary undated signing bonuses we use the existing agreement date plus 30 days convention, and show timing assumptions in the player breakdown. A player option after the first decision remains conditional.": "合同估算涵盖截至下一次球员决策的所有可计价保障现金流。已披露的签约金分期使用实际付款日。普通签约金没有披露付款日时，沿用协议日加 30 天的规则，并在球员明细中说明。第一次决策之后的球员选项仍为条件情景。",
+  "V7 contract and service-time review": "V7 合同与服务时间核查",
+  "Signed value uses the documented guarantee through the first player decision. Minimum-linked salaries and unresolved split contracts remain unpriced. Dated waiver, recall and injured-list records reconcile credited service with the public ledgers before the frozen M12 wage path can be applied.": "已签合同估值计入截至球员首次决策的已证实保障义务。与最低工资挂钩的薪资和未查清的分段合同保持留空。应用冻结的 M12 工资路径前，以注明日期的弃权、召回和伤病名单记录与公开台账互相核对实际计入的服务时间。",
+  "Estimated surplus value on the December 2, 2026 snapshot.": "以 2026年12月2日快照为准的 Estimated SV。",
+  "Signed contract coverage": "已签合同覆盖表",
+  "Send a trade worksheet.": "请提交交易清单。",
+  "Choose two or three distinct clubs.": "请选择两支或三支不同的球队。",
+  "A worksheet supports up to 40 assets.": "一份交易清单最多支持 40 项资产。",
+  "Invalid transfer.": "此项转移无效。",
+  "Choose different sending and receiving clubs in this worksheet.": "请选择清单中不同的转出方与接收方。",
+  "This player is unavailable from the selected sending club.": "所选转出方无法交易此球员。",
+  "A player can appear only once in a worksheet.": "同一球员在交易清单中只能出现一次。",
+  "Enter a positive cash amount up to $10 billion.": "请输入正数现金金额，最高为 $10 billion。",
+  "Unknown asset type.": "无法识别资产类型。",
+  "Invalid snapshot amount.": "快照金额无效。",
+  "Trade totals exceed the supported cent range.": "交易合计超出支持的美分范围。",
+  "Unbalanced worksheet.": "交易清单金额不平衡。",
+};
+
+export function languageSwitch() {
+  return `<div class="language-switch" role="group" aria-label="${t('Language')}">
+    <button type="button" data-language="en" lang="en" aria-pressed="${!isChinese()}">EN</button>
+    <button type="button" data-language="zh" lang="zh-CN" aria-pressed="${isChinese()}">中文</button>
+  </div>`;
+}

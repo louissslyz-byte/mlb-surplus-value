@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/data/:path*",
+      "headers": [{"key": "Cache-Control", "value": "public, max-age=300, s-maxage=3600"}]
+    },
+    {
+      "source": "/assets/:path*",
+      "headers": [{"key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400"}]
+    }
+  ],
+  "redirects": [
+    {"source": "/prospects", "destination": "/rankings?source=PROSPECT", "permanent": false},
+    {"source": "/prospects/farm-rankings", "destination": "/teams#farm-rankings", "permanent": false}
+  ],
+  "rewrites": [
+    {"source": "/rankings", "destination": "/index.html"},
+    {"source": "/players", "destination": "/index.html"},
+    {"source": "/players/:id(\\d+)", "destination": "/index.html"},
+    {"source": "/teams", "destination": "/index.html"},
+    {"source": "/teams/:id(\\d+)", "destination": "/index.html"},
+    {"source": "/trade", "destination": "/index.html"},
+    {"source": "/compare", "destination": "/index.html"},
+    {"source": "/methodology", "destination": "/index.html"}
+  ]
+}

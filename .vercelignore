@@ -1,0 +1,9 @@
+.git
+.review
+.vercel
+scripts
+src
+tests
+__pycache__
+*.sqlite*
+*.log

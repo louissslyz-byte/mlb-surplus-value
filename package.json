@@ -1,0 +1,8 @@
+{
+  "name": "mlb-surplus-value-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node tests/parity.mjs"
+  }
+}
